@@ -45,8 +45,8 @@ const args = { tokens: [], ds: [], app: [], ignore: [], themes: [], md: false, m
     else if (a === "--max" || a === "--icons" || a === "--config") k = a.slice(2);
     else if (["--tokens", "--ds", "--app", "--ignore", "--themes"].includes(a)) k = a.slice(2);
     else if (a.startsWith("--")) { console.error(`Unknown option: ${a}. See --help.`); process.exit(2); }
-    else if (k === "max") { args.max = +a; k = null; }
-    else if (k === "icons") { args.icons = a.split(",").map(Number); k = null; }
+    else if (k === "max") { args.max = +a; if (!Number.isFinite(args.max) || args.max < 0) { console.error(`Invalid --max value: ${a}. See --help.`); process.exit(2); } k = null; }
+    else if (k === "icons") { args.icons = a.split(",").map(Number); if (!args.icons.length || args.icons.some((n) => !Number.isFinite(n) || n < 0)) { console.error(`Invalid --icons value: ${a}. See --help.`); process.exit(2); } k = null; }
     else if (k === "config") { args.config = path.resolve(a); k = null; }
     else if (k && Array.isArray(cli[k])) cli[k].push(path.resolve(a));
   }
