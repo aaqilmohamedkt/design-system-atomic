@@ -123,7 +123,7 @@ const tokenSet = new Set(args.tokens);
 const dsFiles = [...new Set(args.ds.flatMap((d) => walk(d)))];
 const dsSet = new Set(dsFiles);
 const unesc = (c) => c.replace(/\\(.)/g, "$1"); // .md\:pb-2 -> md:pb-2
-const STYLE = /\.(css|scss)$/;
+const STYLE = /\.(css|pcss|scss)$/;
 const dsCss = dsFiles.filter((f) => STYLE.test(f));
 const appFiles = [...new Set(args.app.flatMap((d) => walk(d)))].filter((f) => !dsSet.has(f));
 const appCss = appFiles.filter((f) => STYLE.test(f) && !tokenSet.has(f));
