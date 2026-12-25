@@ -57,6 +57,8 @@ if (cfgPath) {
   let cfg;
   try { cfg = JSON.parse(fs.readFileSync(cfgPath, "utf8")); }
   catch (e) { console.error(`Cannot read ${cfgPath}: ${e.message}`); process.exit(2); }
+  const knownKeys = ["tokens", "ds", "app", "ignore", "themes", "icons", "tailwind", "built"];
+  for (const k of Object.keys(cfg)) if (!knownKeys.includes(k)) { console.error(`Unknown key "${k}" in ${cfgPath}. See --help.`); process.exit(2); }
   const base = path.dirname(cfgPath);
   for (const k of ["tokens", "ds", "app", "ignore", "themes"]) if (Array.isArray(cfg[k])) args[k] = cfg[k].map((p) => path.resolve(base, p));
   if (Array.isArray(cfg.icons)) args.icons = cfg.icons.map(Number);
