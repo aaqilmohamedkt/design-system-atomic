@@ -31,3 +31,12 @@ test("a raw px value fails in strict mode", (t) => {
 test("a missing app folder exits with 2", (t) => {
   assert.strictEqual(run(t, ".a {}", "nope").code, 2);
 });
+
+test("an unknown config key exits with 2", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "audit-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.writeFileSync(path.join(dir, "ds.config.json"), JSON.stringify({ max: 0 }));
+  const r = spawnSync(process.execPath, [audit, "--config", "ds.config.json"], { cwd: dir, encoding: "utf8" });
+  assert.strictEqual(r.status, 2);
+  assert.match(r.stderr, /Unknown key "max"/);
+});
