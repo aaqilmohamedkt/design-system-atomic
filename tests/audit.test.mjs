@@ -74,3 +74,12 @@ test("a .pcss file is scanned", (t) => {
   assert.strictEqual(r.status, 1, r.stdout + r.stderr);
   assert.match(r.stdout, /1\s+Hardcoded values outside tokens/);
 });
+
+
+test("invalid --max and --icons exit with 2", () => {
+  for (const flag of ["--max", "--icons"]) {
+    const r = spawnSync(process.execPath, [audit, flag, "abc"], { encoding: "utf8" });
+    assert.strictEqual(r.status, 2, flag);
+    assert.match(r.stderr, new RegExp(`Invalid ${flag}`));
+  }
+});
