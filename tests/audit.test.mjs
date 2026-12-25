@@ -40,3 +40,15 @@ test("an unknown config key exits with 2", (t) => {
   assert.strictEqual(r.status, 2);
   assert.match(r.stderr, /Unknown key "max"/);
 });
+
+
+test("a .pcss file is scanned", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "audit-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, "src"));
+  fs.writeFileSync(path.join(dir, "tokens.css"), ":root { --ink: #111; }");
+  fs.writeFileSync(path.join(dir, "src", "page.pcss"), ".a { margin: 8px; }");
+  const r = spawnSync(process.execPath, [audit, "--tokens", "tokens.css", "--app", "src", "--strict"], { cwd: dir, encoding: "utf8" });
+  assert.strictEqual(r.status, 1, r.stdout + r.stderr);
+  assert.match(r.stdout, /1\s+Hardcoded values outside tokens/);
+});
