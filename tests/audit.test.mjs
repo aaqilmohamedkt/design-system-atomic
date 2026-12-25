@@ -44,3 +44,16 @@ test("transparent, currentColor and inherit are not named colors", (t) => {
 test("color words outside color properties are ignored", (t) => {
   assert.deepStrictEqual(run(t, ".a { animation-name: red; background: url(red.png); }"), { code: 0, count: 0 });
 });
+
+
+test("named color output names the hardcoded value", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "audit-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  fs.mkdirSync(path.join(dir, "src"));
+  fs.writeFileSync(path.join(dir, "tokens.css"), ":root { --ink: #111; }\n");
+  fs.writeFileSync(path.join(dir, "src", "page.css"), ".a { color: red; }");
+  const r = spawnSync(process.execPath, [audit, "--tokens", "tokens.css", "--app", "src", "--strict"], { cwd: dir, encoding: "utf8" });
+  assert.strictEqual(r.status, 1);
+  assert.match(r.stdout, /red/);
+  assert.match(r.stdout, /1 Hardcoded values outside tokens/);
+});
